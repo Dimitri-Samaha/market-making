@@ -1,5 +1,6 @@
 """The experiments of the project, as functions that return tables."""
 
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 
 import numpy as np
@@ -7,7 +8,8 @@ import pandas as pd
 
 from .evaluate import evaluate
 from .model import Grid, Market
-from .strategies import avellaneda_stoikov, base_half_spread, fixed_spread, optimal, with_limit
+from .strategies import (avellaneda_stoikov, base_half_spread, fixed_spread, optimal, stationary,
+                         with_limit)
 
 GAMMA = 0.1
 BASE = Market()
@@ -80,10 +82,22 @@ def horizon(Ts, market: Market = BASE) -> pd.DataFrame:
         half = base_half_spread(GAMMA, market.k) + 0.25 * GAMMA * market.sigma**2 * T
         rows[T] = {
             "AS": evaluate(avellaneda_stoikov(GAMMA, market.sigma, market.k, g), market, g, GAMMA).ce,
+            "stationary": evaluate(stationary(GAMMA, market.sigma, market.k, market.A, g), market, g, GAMMA).ce,
             "fixed + limit": evaluate(with_limit(fixed_spread(half, g), NAIVE_LIMIT, g), market, g, GAMMA).ce,
             "aware": evaluate(optimal(GAMMA, market, g), market, g, GAMMA).ce,
         }
     return pd.DataFrame(rows).T.rename_axis("T")
+
+
+def _score(args) -> dict:
+    """CE of each strategy in one world (top level function, needed by processes)."""
+    world, b, grid = args
+    return {
+        "AS": evaluate(avellaneda_stoikov(GAMMA, b.sigma, b.k, grid), world, grid, GAMMA).ce,
+        "optimal": evaluate(optimal(GAMMA, b, grid), world, grid, GAMMA).ce,
+        "fixed + limit": evaluate(naive(grid), world, grid, GAMMA).ce,
+        "aware": evaluate(optimal(GAMMA, world, grid), world, grid, GAMMA).ce,
+    }
 
 
 def stress(worlds: dict, believed: Market = BASE, total_vol: bool = False,
@@ -92,15 +106,10 @@ def stress(worlds: dict, believed: Market = BASE, total_vol: bool = False,
 
     total_vol=True tells them the true total volatility of the mid, and nothing else.
     """
-    rows = {}
-    for x, world in worlds.items():
-        b = replace(believed, sigma=world.total_sigma) if total_vol else believed
-        rows[x] = {
-            "AS": evaluate(avellaneda_stoikov(GAMMA, b.sigma, b.k, grid), world, grid, GAMMA).ce,
-            "optimal": evaluate(optimal(GAMMA, b, grid), world, grid, GAMMA).ce,
-            "fixed + limit": evaluate(naive(grid), world, grid, GAMMA).ce,
-            "aware": evaluate(optimal(GAMMA, world, grid), world, grid, GAMMA).ce,
-        }
+    jobs = [(w, replace(believed, sigma=w.total_sigma) if total_vol else believed, grid)
+            for w in worlds.values()]
+    with ProcessPoolExecutor(min(8, len(jobs))) as pool:  # the worlds are independent
+        rows = dict(zip(worlds, pool.map(_score, jobs)))
     return pd.DataFrame(rows).T
 
 
@@ -117,6 +126,16 @@ def misestimation(parameter: str, factors, grid: Grid = CAPPED) -> pd.DataFrame:
             "fixed + limit": fixed_ce, "aware": aware,
         }
     return pd.DataFrame(rows).T.rename_axis(f"{parameter} factor")
+
+
+def tolerance(table: pd.DataFrame, name: str, loss: float = 0.1):
+    """Range of factors around 1 where the strategy keeps (1 - loss) of the best CE."""
+    y = (table[name] - (1 - loss) * table["aware"]).to_numpy()
+    x = np.log(table.index.to_numpy(dtype=float))
+    i = int(np.argmin(np.abs(x)))
+    high = crossing(x[i:], y[i:])
+    low = -crossing(-x[i::-1], y[i::-1])
+    return float(np.exp(low)), float(np.exp(high))
 
 
 def crossing(x, y, level=0.0):
