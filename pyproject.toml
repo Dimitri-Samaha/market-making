@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marketmaking"
+version = "1.0.0"
+description = "Market making under inventory risk: Avellaneda-Stoikov against the exact optimum, and where the theory breaks"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",       # vectorised simulation, seeded random numbers
+    "scipy",       # normal distribution, matrix exponential, curve fitting
+    "pandas",      # result tables, market data files
+    "matplotlib",  # figures
+]
+
+[project.optional-dependencies]
+dev = ["jupyter", "pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
