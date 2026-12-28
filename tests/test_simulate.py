@@ -1,8 +1,16 @@
 import numpy as np
 import pytest
 
-from marketmaking import (Grid, Market, avellaneda_stoikov, evaluate, fixed_spread, optimal,
-                          simulate, with_limit)
+from marketmaking import (
+    Grid,
+    Market,
+    avellaneda_stoikov,
+    evaluate,
+    fixed_spread,
+    optimal,
+    simulate,
+    with_limit,
+)
 from marketmaking.metrics import STATS, difference, summary
 
 GAMMA = 0.1

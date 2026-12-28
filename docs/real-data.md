@@ -34,6 +34,7 @@ It also moves in time. Fitted hour by hour, the ratio of $k$ to its value one ho
 
 - 60 seconds after a market order, the mid has moved **0.80 bp** in its direction. The half spread is 0.72 bp.
 - A quote at the best price, filled by every order, therefore gains −0.07 ± 0.09 bp per fill before fees: **the adverse move takes the whole half spread**. At 10 seconds: −0.09 ± 0.06.
+- **Large orders are much more informed.** Weighted by the size of the orders, the move after 60 seconds is 2.56 bp instead of 0.80. The equal weights above suit a small quote of fixed size. A market maker who takes a share of the volume faces the larger number.
 - With a maker fee of 2 bp (base rate for regular users given in the [Binance FAQ](https://www.binance.com/support/faq/360033544231); large market makers pay less or receive a rebate), the result is about −2.1 bp per fill.
 - Quoting further away does not show a gain either: the estimates are negative at every distance from 1 to 5 bp, but beyond 1 bp the intervals include zero, so nothing can be said with confidence.
 

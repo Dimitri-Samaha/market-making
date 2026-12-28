@@ -8,8 +8,7 @@ import pandas as pd
 
 from .evaluate import evaluate
 from .model import Grid, Market
-from .strategies import (avellaneda_stoikov, base_half_spread, fixed_spread, optimal, stationary,
-                         with_limit)
+from .strategies import avellaneda_stoikov, base_half_spread, fixed_spread, optimal, stationary, with_limit
 
 GAMMA = 0.1
 BASE = Market()
@@ -40,6 +39,7 @@ def base_strategies(grid: Grid = FREE) -> dict:
         "AS, no skew": avellaneda_stoikov(GAMMA, s, k, grid, skew=False),
         "fixed + limit": naive(grid),
         "AS": avellaneda_stoikov(GAMMA, s, k, grid),
+        "stationary": stationary(GAMMA, s, k, BASE.A, grid),
         "optimal": optimal(GAMMA, BASE, grid),
     }
 
@@ -82,7 +82,8 @@ def horizon(Ts, market: Market = BASE) -> pd.DataFrame:
         half = base_half_spread(GAMMA, market.k) + 0.25 * GAMMA * market.sigma**2 * T
         rows[T] = {
             "AS": evaluate(avellaneda_stoikov(GAMMA, market.sigma, market.k, g), market, g, GAMMA).ce,
-            "stationary": evaluate(stationary(GAMMA, market.sigma, market.k, market.A, g), market, g, GAMMA).ce,
+            "stationary": evaluate(stationary(GAMMA, market.sigma, market.k, market.A, g),
+                                   market, g, GAMMA).ce,
             "fixed + limit": evaluate(with_limit(fixed_spread(half, g), NAIVE_LIMIT, g), market, g, GAMMA).ce,
             "aware": evaluate(optimal(GAMMA, market, g), market, g, GAMMA).ce,
         }
@@ -109,7 +110,7 @@ def stress(worlds: dict, believed: Market = BASE, total_vol: bool = False,
     jobs = [(w, replace(believed, sigma=w.total_sigma) if total_vol else believed, grid)
             for w in worlds.values()]
     with ProcessPoolExecutor(min(8, len(jobs))) as pool:  # the worlds are independent
-        rows = dict(zip(worlds, pool.map(_score, jobs)))
+        rows = dict(zip(worlds, pool.map(_score, jobs), strict=True))
     return pd.DataFrame(rows).T
 
 

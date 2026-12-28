@@ -34,7 +34,11 @@ For $\delta=0.7$: mean 68.59 and standard deviation 15.62 in continuous time, 15
 
 Three strategies in four worlds (base, fee, jumps, informed traders), three statistics each: over 36 comparisons, the largest gap is 1.9 standard errors. The CE is compared at $\gamma=0.04$, for the reason explained in [exact-evaluation.md](exact-evaluation.md#where-monte-carlo-fails).
 
-## Check 3: the tables of the 2008 paper
+## Check 3: a second implementation
+
+The package adds up marked gains. [test_independent.py](../tests/test_independent.py) simulates three strategies again without any code from the package, tracking cash, inventory and the price as a trader would. Its means are within 4 standard errors of the exact values and its standard deviations within 3%.
+
+## Check 4: the tables of the 2008 paper
 
 With the time step of the paper (0.005), 50,000 paths against their 1000. The column "time term" is explained below.
 

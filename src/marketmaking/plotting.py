@@ -31,6 +31,12 @@ def lines(ax, table, names=None):
                 ls="--" if name == "aware" else "-", marker="o", ms=3.5)
 
 
+def plain_ticks(ax, ticks):
+    """Ordinary numbers instead of powers on a logarithmic x axis."""
+    ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
+    ax.minorticks_off()
+
+
 def save(fig, name):
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / f"{name}.png")

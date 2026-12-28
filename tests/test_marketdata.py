@@ -13,11 +13,13 @@ def book():
 
 def test_trades_of_one_order_are_grouped_and_use_the_mid_before(book):
     # One buy at 3000 ms eats 101 then 103. The mid before is 100, not the 101 of 3000 ms.
-    trades = pd.DataFrame({"price": [99.0, 101.0, 103.0], "ms": [2000, 3000, 3000], "side": [-1, 1, 1]})
+    trades = pd.DataFrame({"price": [99.0, 101.0, 103.0], "qty": [1.0, 2.0, 3.0],
+                           "ms": [2000, 3000, 3000], "side": [-1, 1, 1]})
     o = market_orders(book, trades)
     assert o.side.tolist() == [-1, 1]
     np.testing.assert_allclose(o.depth, [100, 300])  # 1% and 3% in basis points
     np.testing.assert_allclose(o.half, [100, 100])
+    assert o.qty.tolist() == [1, 5]
 
 
 def test_markout_sign(book):

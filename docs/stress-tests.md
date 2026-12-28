@@ -55,7 +55,7 @@ Decomposition of the CE of the optimal rule:
 | 40 | 5.68 | 11.08 | 1.73 | 45.87 |
 | 160 | 13.07 | 26.95 | 19.80 | 4.52 |
 
-- **Most of the damage cannot be avoided by better quotes.** At 40 news events, about 16% of the fills are informed. Even the agent who knows everything loses 11 to information. Knowing it recovers only 1.7, by quoting a half spread of 0.88 instead of 0.73 when flat.
+- **Most of the damage cannot be avoided by better quotes.** At 40 news events, about 16% of the fills are informed. Even the `aware` agent, who knows how often news comes and how often it is preceded by an informed trader (but not when), loses 11 to information. This knowledge recovers only 1.7, by quoting a half spread of 0.88 instead of 0.73 when flat.
 - Ignoring informed traders becomes costly when news is very frequent. The optimal rule loses 10% to `aware` (T1) at 62 events.
 - **AS collapses when it is told the true volatility**: at 40 events it keeps 22.64, against 41.20 with the old, wrong, volatility. This is the failure of [approximation.md](approximation.md) again: the total volatility goes from 2 to 6.6, and its skew grows with the square. AS loses 10% (T1) at 4.6 events.
 - The optimal rule shows the opposite: it needs the right volatility (45.87 against 12.92).

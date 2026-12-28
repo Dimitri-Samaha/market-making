@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) | [Project README](../README.md) | Code: [metrics.py](../src/marketmaking/metrics.py), [evaluate.py](../src/marketmaking/evaluate.py)
 
-This page was committed before the comparison and stress notebooks were run. What had already been seen at that point is stated at the end.
+This page was committed before the result notebooks were run, but **after exploratory runs**. What those runs had already shown is stated at the end.
 
 ## The question
 
@@ -16,6 +16,7 @@ How should bid and ask be set when inventory builds up, and when does the theore
 | `fixed + limit` | same, but stops buying at $+L$ and selling at $-L$ | strong naive rule: $L$ is **chosen to maximise its own score** in the base world, which favours it |
 | `AS, no skew` | AS spread at each time, centred on the mid | control: isolates the skew from the shape of the spread |
 | `AS` | closed formulas of the 2008 paper | the strategy under study |
+| `stationary` | closed formula of Guéant et al. (2013), far from the end | the simple alternative to AS (added to the main table after the first results) |
 | `optimal` | exact solution of the same problem | upper bound, and test of the formulas |
 
 In the stress tests, `AS` and `optimal` keep believing in the base model. A last one, `aware`, is the optimum of the stressed world: it is the best that could be done by an agent who knows what is going on.

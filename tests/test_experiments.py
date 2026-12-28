@@ -2,8 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from marketmaking.experiments import (NAIVE_LIMIT, best_limit, crossing, matched_half_spread,
-                                      tolerance, unwinding_time)
+from marketmaking.experiments import (
+    NAIVE_LIMIT,
+    best_limit,
+    crossing,
+    matched_half_spread,
+    tolerance,
+    unwinding_time,
+)
 
 
 def test_crossing_by_hand():

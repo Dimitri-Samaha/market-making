@@ -17,10 +17,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["jupyter", "pytest"]
+dev = ["jupyter", "pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

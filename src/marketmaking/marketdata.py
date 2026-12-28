@@ -34,13 +34,13 @@ def download(days=DAYS, symbol: str = SYMBOL) -> None:
 
 
 def load_day(day: str, symbol: str = SYMBOL):
-    """Quotes (time in seconds, bid, ask) and trades (time, price, side) of one day."""
+    """Quotes (time in seconds, bid, ask) and trades (time, price, quantity, side) of one day."""
     t0 = pd.Timestamp(day).value // 10**6
     book = pd.read_csv(path("bookTicker", day, symbol),
                        usecols=["best_bid_price", "best_ask_price", "transaction_time"])
     book.columns = ["bid", "ask", "ms"]
-    trades = pd.read_csv(path("trades", day, symbol), usecols=["price", "time", "is_buyer_maker"])
-    trades.columns = ["price", "ms", "seller"]
+    trades = pd.read_csv(path("trades", day, symbol), usecols=["price", "qty", "time", "is_buyer_maker"])
+    trades.columns = ["price", "qty", "ms", "seller"]
     if not book.ms.is_monotonic_increasing:
         book = book.sort_values("ms", kind="stable")
     if (book.bid <= 0).any() or (book.ask <= book.bid).any():
@@ -57,7 +57,8 @@ def market_orders(book: pd.DataFrame, trades: pd.DataFrame) -> pd.DataFrame:
     distance from the mid just before it to the worst price it paid: a quote posted
     closer than that would have been reached. `half` is the half spread at that time.
     """
-    last = trades.groupby(["ms", "side"], sort=True).price.agg(["max", "min"]).reset_index()
+    last = trades.groupby(["ms", "side"], sort=True).agg(
+        max=("price", "max"), min=("price", "min"), qty=("qty", "sum")).reset_index()
     worst = np.where(last.side > 0, last["max"], last["min"])
     i = np.searchsorted(book.ms.to_numpy(), last.ms.to_numpy(), side="left") - 1
     ok = i >= 0
@@ -67,7 +68,7 @@ def market_orders(book: pd.DataFrame, trades: pd.DataFrame) -> pd.DataFrame:
     ms0 = book.ms.iloc[0] - book.t.iloc[0] * 1000
     return pd.DataFrame({"t": (last.ms.to_numpy()[ok] - ms0) / 1000, "side": side, "mid": mid,
                          "depth": side * (worst[ok] - mid) / mid * 1e4,
-                         "half": half})
+                         "half": half, "qty": last.qty.to_numpy()[ok]})
 
 
 def fill_curve(orders: pd.DataFrame, deltas, seconds: float) -> np.ndarray:

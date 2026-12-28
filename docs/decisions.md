@@ -19,6 +19,8 @@ Every choice, and **whether it was made before or after seeing results**. A choi
 | Model of adverse selection | price impact after each fill | informed trader before an exogenous jump | before the stress tests; with price impact, the agent could move the price in its own favour | [stress-tests.md](stress-tests.md) |
 | Strategies told the total volatility | not told | both shown | **after** a first look | [stress-tests.md](stress-tests.md) |
 | CE checked by simulation at $\gamma=0.04$ | 0.1 | 0.04, with the failure at 0.1 shown and explained | **after** a gap of 5 standard errors | [exact-evaluation.md](exact-evaluation.md) |
+| `stationary` in the main table | only in the horizon experiment | added | **after**, on a final review: it is the rule the project recommends | [comparison.md](comparison.md) |
+| Markout weighted by volume | equal weights only | both reported | **after**, on a final review | [real-data.md](real-data.md) |
 | Symbol and days | larger symbol | LTCUSDT, 15 to 19 January 2024 | before looking at the data | [real-data.md](real-data.md) |
 | Range of the exponential fit | 1 to 5, 3 to 15 bp | 1 to 10 bp, others shown | **after** a first look | [real-data.md](real-data.md) |
 | Gain at the best price | fixed distance of 0.5 bp | the actual half spread at each time | **after** noticing that 0.5 bp is inside the spread, where nobody can quote | [real-data.md](real-data.md) |
